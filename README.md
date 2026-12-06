@@ -24,7 +24,7 @@ Stacks:
 - **Templates, not copies:** compose files are Jinja2 templates; image versions and host-specific values live in `group_vars/raspberry/vars.yml`
 - **Secrets stay out of Git:** the Proxmox API token lives in an **ansible-vault** encrypted `vault.yml` (gitignored); its config file is deployed with mode `0600` and `no_log`
 - **Least exposure:** metrics exporters listen on `127.0.0.1` only — Prometheus runs on the same host. Loki has no authentication, so it binds to the **WireGuard** interface address only (read from host facts, never hard-coded); a systemd drop-in starts Docker after the VPN so the bind can't fail at boot
-- **Idempotent:** safe to re-run; only changed stacks are restarted
+- **Idempotent:** safe to re-run; a stack is recreated only when its compose file changes. Changes to extra config files (e.g. `loki-config.yaml`, `pve.yml`) are deployed but don't restart the container yet: restart that stack by hand until a handler covers it
 
 ### Usage
 
